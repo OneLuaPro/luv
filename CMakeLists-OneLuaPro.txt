@@ -110,9 +110,30 @@ if(WIN32 AND NOT MinGW)
 else()
   message(FATAL_ERROR "Not yet fully implemented.")
 endif()
+# ------------------------------------------------------------------------------
+# docs.html
+find_program(PANDOC_EXECUTABLE pandoc DOC "Path to pandoc executable")
+if(NOT PANDOC_EXECUTABLE)
+  message(FATAL_ERROR "Pandoc not found, it is needed to create docs.html.")
+endif()
+set(DOCS_HTML "${CMAKE_CURRENT_BINARY_DIR}/docs.html")
+add_custom_command(
+  OUTPUT "${DOCS_HTML}"
+  COMMAND ${PANDOC_EXECUTABLE} docs/docs.md -f gfm -t html5 -s
+  --shift-heading-level-by=-1
+  --embed-resources --css docs/docs.css -o "${DOCS_HTML}"
+  DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/docs/docs.md"
+  "${CMAKE_CURRENT_SOURCE_DIR}/docs/docs.css"
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+  COMMENT "Converting docs.md to docs.html"
+  VERBATIM
+)
+add_custom_target(luv_doc ALL DEPENDS "${DOCS_HTML}")
+
+# ------------------------------------------------------------------------------
 # Install DLL and docs
 install(TARGETS luv RUNTIME DESTINATION ${INSTALL_TOP_CDIR})
-install(FILES docs.html DESTINATION ${INSTALL_DOCDIR})
+install(FILES "${DOCS_HTML}" DESTINATION ${INSTALL_DOCDIR})
 install(DIRECTORY examples DESTINATION ${INSTALL_DOCDIR})
 install(DIRECTORY lib DESTINATION ${INSTALL_DOCDIR}/examples)
 install(DIRECTORY tests DESTINATION ${INSTALL_DOCDIR}/testbench)
